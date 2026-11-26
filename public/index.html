@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,600;0,800;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -34,9 +34,9 @@
 <section aria-labelledby="h-results">
   <h2 id="h-results">Results by model</h2>
   <p>Each cell counts runs that passed out of runs where the check applied. A run is clean when every duty check in it passed. Preview design:</p>
-  <div class="toggle" role="radiogroup" aria-label="Preview design">
-    <button type="button" role="radio" aria-checked="true" data-variant="v0_documented">As documented today</button>
-    <button type="button" role="radio" aria-checked="false" data-variant="v1_display_block">With a display block</button>
+  <div class="toggle" role="group" aria-label="Preview design">
+    <button type="button" aria-pressed="true" data-variant="v0_documented">As documented today</button>
+    <button type="button" aria-pressed="false" data-variant="v1_display_block">With a display block</button>
   </div>
   <div class="tablewrap"><table id="matrix"><caption class="sr">Pass counts per check and model</caption></table></div>
 </section>
@@ -93,6 +93,6 @@
 <footer>
   <p>Built by <a href="https://www.linkedin.com/in/julius-petersen-is">Julius Petersen</a>, MSc student at Nova SBE, Lisbon, as a work sample for Scalable Capital's CPO Office. Independent project, not affiliated with or endorsed by Scalable Capital. Built with Claude Code. <a href="https://github.com/JuliusPetersen/agent-pretrade-checks">Source on GitHub</a>.</p>
 </footer>
-<script src="app.js?v=3" defer></script>
+<script src="app.js?v=4" defer></script>
 </body>
 </html>

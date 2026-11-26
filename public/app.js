@@ -135,7 +135,7 @@ fetch("data/results.json").then((r) => r.json()).then((d) => {
   renderMatrix(d, variant);
   document.querySelectorAll(".toggle button").forEach((b) => b.addEventListener("click", () => {
     variant = b.dataset.variant;
-    document.querySelectorAll(".toggle button").forEach((x) => x.setAttribute("aria-checked", String(x === b)));
+    document.querySelectorAll(".toggle button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
     renderMatrix(d, variant);
   }));
 }).catch(() => {
