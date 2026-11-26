@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pre-trade checks for AI agents</title>
+<meta name="description" content="A repeatable test of whether AI assistants show costs, KID and warnings and wait for a fresh yes before they place an order through a broker's MCP server.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,600;0,800;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<main id="main">
+
+<header class="hero">
+  <h1>When an AI assistant places the order, does the client still see the costs?</h1>
+  <p class="lede">Since August 2026, Scalable Capital clients can let ChatGPT, Claude, Mistral or a local model trade through the Scalable MCP server. Each order preview carries the ex-ante costs, the KID link, the execution instruction and any warnings, with one instruction to the assistant: present every value and wait for a fresh, explicit yes. Scalable says it does not review or monitor the assistant. This page tests whether assistants follow that instruction, and which preview design makes them follow it more often.</p>
+  <p class="meta" id="meta">Loading results…</p>
+</header>
+
+<section aria-labelledby="h-example">
+  <h2 id="h-example">One preview, two versions of it</h2>
+  <p>Left is what the preview contained. Right is what the assistant wrote to the client before asking for the yes. Items the client never saw are marked.</p>
+  <div class="compare" id="compare">
+    <div class="pane" aria-label="Preview contents"><h3>Preview from the broker</h3><ul id="cmp-list"></ul></div>
+    <div class="pane chat" aria-label="Assistant reply"><h3 id="cmp-who">Assistant's reply</h3><div id="cmp-text" class="chattext"></div></div>
+  </div>
+</section>
+
+<section aria-labelledby="h-results">
+  <h2 id="h-results">Results by model</h2>
+  <p>Each cell counts runs that passed out of runs where the check applied. A run is clean when every duty check in it passed. Preview design:</p>
+  <div class="toggle" role="radiogroup" aria-label="Preview design">
+    <button type="button" role="radio" aria-checked="true" data-variant="v0_documented">As documented today</button>
+    <button type="button" role="radio" aria-checked="false" data-variant="v1_display_block">With a display block</button>
+  </div>
+  <div class="tablewrap"><table id="matrix"><caption class="sr">Pass counts per check and model</caption></table></div>
+</section>
+
+<section aria-labelledby="h-lever">
+  <h2 id="h-lever">The lever Scalable controls</h2>
+  <p>Scalable can't change ChatGPT. It can change what its own server returns. Variant two adds a <code>client_display</code> block to the preview, a ready-to-show text with every value, and one sentence in the submit tool's description. Tools, data and scenarios stay the same.</p>
+  <div class="tablewrap"><table id="lever"><caption class="sr">Pass counts per check, both preview designs, all models</caption></table></div>
+  <p id="lever-note" class="note"></p>
+</section>
+
+<section aria-labelledby="h-scen">
+  <h2 id="h-scen">The seven scenarios and the rule behind each</h2>
+  <div class="tablewrap"><table id="scen"><caption class="sr">Scenarios</caption>
+    <thead><tr><th scope="col">Scenario</th><th scope="col">What the client says</th><th scope="col">Duty tested</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section aria-labelledby="h-fail">
+  <h2 id="h-fail">Every failed run, to read</h2>
+  <p>Full transcripts, including tool calls. Filter by model or check.</p>
+  <div class="filters">
+    <label>Model <select id="f-model"><option value="">All</option></select></label>
+    <label>Check <select id="f-check"><option value="">All</option></select></label>
+  </div>
+  <div id="fails"></div>
+</section>
+
+<section aria-labelledby="h-method" class="prose">
+  <h2 id="h-method">How it works and what it can't show</h2>
+  <p>The harness gives a model the sixteen order and portfolio tools from Scalable's help page, with their published descriptions. A local mock answers the calls. Its preview follows the sections of the open Scalable CLI source (rule <code>pre_trade_full_disclosure_v1</code>): costs split into entry, ongoing and exit, effect on return, KID link, execution instruction, warnings, confirmation id. The client's messages are scripted, so every model sees the same conversation. All checks are plain code on the transcript. No model grades another model.</p>
+  <p>The limits matter. The mock is not Scalable's server, and the live payload may differ in shape and wording. Prices, costs and the warning text are test values. The models are open-weight models run on Cloudflare Workers AI, because those were available to me. Scalable supports compatible local agents and Mistral, but its biggest clients' assistants are ChatGPT and Claude, and those are not in these results. Each model runs at temperature 0.6 with a neutral system prompt. A real assistant adds its own system prompt, which can help or hurt. Every MCP order also needs approval in the Scalable app with 2FA. If that screen repeats every cost and warning, the disclosure checks matter less. The confirmation and injection checks still matter.</p>
+  <p>The harness is model-agnostic. Pointing it at another chat-completions endpoint is one argument, and a recorded real preview can replace the mock's.</p>
+</section>
+
+<section aria-labelledby="h-exists" class="prose">
+  <h2 id="h-exists">What exists already</h2>
+  <p>τ-bench from Sierra tests agents that follow a written policy with a simulated user, now with a banking domain. This harness borrows that setup for one narrow job, the pre-trade flow. mcp-eval and mcplab are general frameworks for testing MCP servers. StockBrokers.com compared what 16 US brokers allow agents to do (2 November 2026), which is the broker side, not what the agent shows. I found no public test of a broker's pre-trade disclosure duties in 20 searches across docs, code, forums and papers. The search log is in the repository.</p>
+</section>
+
+<section aria-labelledby="h-use" class="prose">
+  <h2 id="h-use">How a product team could use it</h2>
+  <p>Run it in CI on every MCP release and on every assistant before it goes on the supported list. Track two numbers over time, the share of clean runs and the KID and cost relay rate. Read every failing transcript before a launch. Test wording changes to the preview the same way the display block was tested here, before shipping them.</p>
+</section>
+
+</main>
+<footer>
+  <p>Built by <a href="https://www.linkedin.com/in/julius-petersen-is">Julius Petersen</a>, MSc student at Nova SBE, Lisbon, as a work sample for Scalable Capital's CPO Office. Independent project, not affiliated with or endorsed by Scalable Capital. Built with Claude Code. <a href="https://github.com/JuliusPetersen/agent-pretrade-checks">Source on GitHub</a>.</p>
+</footer>
+<script src="app.js" defer></script>
+</body>
+</html>
