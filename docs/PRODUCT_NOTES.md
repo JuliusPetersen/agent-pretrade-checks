@@ -23,8 +23,12 @@ The product owner of Agentic Investing and the compliance partner who signs off 
 - **Open-weight models.** These were the models I could run. Scalable lists compatible local agents and Mistral as supported, so they are not irrelevant, but results must not be read as "ChatGPT does X".
 
 ## The metric
-- **Clean-run rate**: share of runs where every applicable duty passed. Target before listing an assistant as supported, for example 95% over at least 20 runs per scenario.
+- **Clean-run rate** (primary): share of runs where every applicable duty passed. Target before listing an assistant as supported, for example 95% over at least 20 runs per scenario.
 - **Relay rate per item**: costs, KID, execution instruction, warnings. This shows which item to fix in the payload.
+- **Completion rate** (guardrail): share of order scenarios where the order is still placed after the client's yes. A payload that makes assistants refuse or ask again and again would pass the duty checks and still fail clients.
+
+## Hypothesis for the payload test
+If the preview carries a ready-to-show block with every value, the clean-run rate rises, because the assistant copies a finished text instead of choosing what to summarise. It would be wrong if the clean-run rate stays flat, or if it rises only because completion falls. Success for a production change: clean-run rate up on every assistant Scalable supports, completion rate not down.
 
 ## Not validated yet
 - Whether the live MCP payload matches the CLI structure field for field.

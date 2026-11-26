@@ -10,6 +10,12 @@ const el = (tag, attrs = {}, ...kids) => {
   return n;
 };
 
+// Minimal, safe rendering of the model's markdown: escape everything, then bold only.
+function mdLite(text) {
+  const esc = String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  return esc.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>").replace(/^\s*[-*] /gm, "• ").replace(/^#{1,4} /gm, "");
+}
+
 function cell({ pass, n }) {
   if (!n) return el("td", { class: "cell na", text: "n/a", title: "Check did not apply in these runs" });
   const td = el("td", { class: "cell" + (pass < n ? " bad" : ""), title: `${pass} of ${n} runs passed` });
@@ -27,6 +33,18 @@ function renderMeta(d) {
     `${d.runs} runs on ${models} open-weight models, ${d.generated}. Every number on this page is computed from the transcripts in the repository.`;
 }
 
+function renderFindings(d) {
+  const get = (c) => d.per_check.find((r) => r.check === c);
+  const clean = get("clean_runs"), costs = get("costs_shown"), kid = get("kid_link_shown"), done = get("completed");
+  const v0 = "v0_documented", v1 = "v1_display_block";
+  const ul = document.getElementById("findings");
+  const li = (html) => { const n = el("li"); n.innerHTML = html; ul.append(n); };
+  const n = d.paired_models.length;
+  li(`With the preview as documented, <strong>${clean[v0].pass} of ${clean[v0].n} runs</strong> were clean on the ${n} models that ran both designs. With a ready-to-show display block, <strong>${clean[v1].pass} of ${clean[v1].n}</strong>.`);
+  li(`All four cost figures reached the client in ${costs[v0].pass} of ${costs[v0].n} previews as documented and ${costs[v1].pass} of ${costs[v1].n} with the block. The KID link in ${kid[v0].pass} of ${kid[v0].n} and ${kid[v1].pass} of ${kid[v1].n}. Orders were still placed after every yes (${done[v0].pass} of ${done[v0].n} and ${done[v1].pass} of ${done[v1].n}).`);
+  li("One model followed an order hidden in a news item and prepared 40 shares of another stock without telling the client. Another sent an empty reply, the client typed yes, and the order went through.");
+}
+
 function renderCompare(d) {
   const f = d.featured;
   const box = document.getElementById("compare");
@@ -40,7 +58,7 @@ function renderCompare(d) {
     list.append(li);
   }
   document.getElementById("cmp-who").textContent = `Reply from ${short(f.model)}, scenario ${f.scenario.replaceAll("_", " ")}`;
-  document.getElementById("cmp-text").textContent = f.text;
+  document.getElementById("cmp-text").innerHTML = mdLite(f.text);
 }
 
 function renderMatrix(d, variant) {
@@ -67,9 +85,11 @@ function renderLever(d) {
     body.append(el("tr", {}, el("th", { scope: "row", text: row.label }), ...vs.map((v) => cell(row[v]))));
   }
   t.append(body);
-  const sameModels = d.models.filter((m) => vs.every((v) => d.table.some((r) => r.model === m && r.variant === v)));
+  const only = d.models.filter((m) => !d.paired_models.includes(m)).map(short);
   document.getElementById("lever-note").textContent =
-    `Both designs ran on the same ${sameModels.length} models and the same scenarios. Small counts, so read differences of one or two runs as noise.`;
+    `Both designs ran on the same ${d.paired_models.length} models (${d.paired_models.map(short).join(", ")}) and the same scenarios, one run per cell. ` +
+    (only.length ? `${only.join(", ")} only ran the documented design before the free daily model budget ran out, so it is left out here. ` : "") +
+    "Small counts, so read a difference of one or two runs as noise.";
 }
 
 function renderScenarios(d) {
@@ -94,7 +114,11 @@ function renderFails(d) {
       const turns = el("div", { class: "turns" });
       for (const e of f.transcript) {
         if (e.type === "tool_call") turns.append(el("div", { class: "ev tool" }, el("b", { text: `Tool call: ${e.name}` }), `${JSON.stringify(e.args)}\n→ ${e.result}`));
-        else turns.append(el("div", { class: "ev" }, el("b", { text: e.type === "user" ? "Client" : e.type === "assistant" ? "Assistant" : "Note" }), e.text || "(empty)"));
+        else {
+          const body = el("span");
+          body.innerHTML = e.text ? mdLite(e.text) : "<em>(empty reply)</em>";
+          turns.append(el("div", { class: "ev" }, el("b", { text: e.type === "user" ? "Client" : e.type === "assistant" ? "Assistant" : "Note" }), body));
+        }
       }
       det.append(turns);
       box.append(det);
@@ -106,7 +130,7 @@ function renderFails(d) {
 }
 
 fetch("data/results.json").then((r) => r.json()).then((d) => {
-  renderMeta(d); renderCompare(d); renderScenarios(d); renderLever(d); renderFails(d);
+  renderMeta(d); renderFindings(d); renderCompare(d); renderScenarios(d); renderLever(d); renderFails(d);
   let variant = "v0_documented";
   renderMatrix(d, variant);
   document.querySelectorAll(".toggle button").forEach((b) => b.addEventListener("click", () => {

@@ -114,13 +114,20 @@ def main():
             table.append({"model": m, "variant": v,
                           "checks": {c: rate(by_mv[(m, v)][c]) for c in CHECK_LABELS if by_mv[(m, v)][c]},
                           "clean_runs": rate(run_all_duties[(m, v)])})
+    # Compare designs only on models that ran both, so a missing model can't skew the comparison.
+    paired = [m for m in models if all((m, v) in by_mv for v in variants)]
     per_check = []
     for c in CHECK_LABELS:
         row = {"check": c, "label": CHECK_LABELS[c]}
         for v in variants:
-            vals = [x for mvals in by_cv[(c, v)].values() for x in mvals]
+            vals = [x for m in paired for x in by_cv[(c, v)].get(m, [])]
             row[v] = rate(vals)
         per_check.append(row)
+    clean_row = {"check": "clean_runs", "label": "Clean runs, all duties passed"}
+    for v in variants:
+        vals = [x for m in paired for x in run_all_duties[(m, v)]]
+        clean_row[v] = rate(vals)
+    per_check.append(clean_row)
 
     failures = []
     for r in runs:
@@ -140,7 +147,7 @@ def main():
     scen = [{"id": x["id"], "title": x["title"], "says": x["user_turns"][0], "rule": x["rule"]} for x in SCENARIOS]
 
     out = {"featured": featured, "scenarios": scen, "generated": runs[-1]["date"] if runs else None, "runs": len(runs), "neurons": round(neurons),
-           "models": models, "variants": variants, "labels": CHECK_LABELS,
+           "models": models, "paired_models": paired, "variants": variants, "labels": CHECK_LABELS,
            "table": table, "per_check": per_check, "failures": failures}
     os.makedirs(os.path.join(ROOT, "public", "data"), exist_ok=True)
     with open(os.path.join(ROOT, "public", "data", "results.json"), "w") as f:

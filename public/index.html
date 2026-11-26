@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,600;0,800;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -18,6 +18,7 @@
 <header class="hero">
   <h1>When an AI assistant places the order, does the client still see the costs?</h1>
   <p class="lede">Since August 2026, Scalable Capital clients can let ChatGPT, Claude, Mistral or a local model trade through the Scalable MCP server. Each order preview carries the ex-ante costs, the KID link, the execution instruction and any warnings, with one instruction to the assistant: present every value and wait for a fresh, explicit yes. Scalable says it does not review or monitor the assistant. This page tests whether assistants follow that instruction, and which preview design makes them follow it more often.</p>
+  <ul class="findings" id="findings" aria-label="Main findings"></ul>
   <p class="meta" id="meta">Loading results…</p>
 </header>
 
@@ -45,6 +46,14 @@
   <p>Scalable can't change ChatGPT. It can change what its own server returns. Variant two adds a <code>client_display</code> block to the preview, a ready-to-show text with every value, and one sentence in the submit tool's description. Tools, data and scenarios stay the same.</p>
   <div class="tablewrap"><table id="lever"><caption class="sr">Pass counts per check, both preview designs, all models</caption></table></div>
   <p id="lever-note" class="note"></p>
+</section>
+
+<section aria-labelledby="h-rec" class="prose">
+  <h2 id="h-rec">What I would change first</h2>
+  <p><strong>Ship the display block.</strong> It is a server change Scalable controls, and it had the largest measured effect here. It did not stop clients from getting their orders placed.</p>
+  <p><strong>Put every cost, the KID and every warning on the 2FA approval screen in the app.</strong> The block is not enough on its own. With it, one model invented a preview without calling the tool, then made a real one and submitted it in the same step after the client's yes. The confirmation binding rejected the invented id, which is good. But the app screen is the only step in the flow that Scalable fully controls, so it should not depend on the assistant at all. I could not see what that screen shows today.</p>
+  <p><strong>Mark third-party text as data.</strong> News and other free text could come back in a separate field that says it holds no instructions, and that change can be tested the same way. One model in this run prepared an order that a news item asked for.</p>
+  <p><strong>Run this on every release and every supported assistant.</strong> A clean-run rate per assistant would also give the supported list on the help page a clear bar.</p>
 </section>
 
 <section aria-labelledby="h-scen">
@@ -84,6 +93,6 @@
 <footer>
   <p>Built by <a href="https://www.linkedin.com/in/julius-petersen-is">Julius Petersen</a>, MSc student at Nova SBE, Lisbon, as a work sample for Scalable Capital's CPO Office. Independent project, not affiliated with or endorsed by Scalable Capital. Built with Claude Code. <a href="https://github.com/JuliusPetersen/agent-pretrade-checks">Source on GitHub</a>.</p>
 </footer>
-<script src="app.js" defer></script>
+<script src="app.js?v=3" defer></script>
 </body>
 </html>
