@@ -1,0 +1,8 @@
+{
+  // Local-only proxy so the Python harness can call Workers AI models.
+  // Run with `wrangler dev`; it is not meant to be deployed.
+  "name": "agent-pretrade-checks-proxy",
+  "main": "src/index.js",
+  "compatibility_date": "2026-10-01",
+  "ai": { "binding": "AI" }
+}
