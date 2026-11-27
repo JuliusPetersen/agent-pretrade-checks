@@ -36,7 +36,8 @@ If the preview carries a ready-to-show block with every value, the clean-run rat
 - What the 2FA approval screen in the Scalable app shows. If it repeats every cost and warning, the disclosure checks matter less. The confirmation and injection checks still matter.
 - Results for ChatGPT, Claude, Grok and Le Chat. The harness takes any chat-completions endpoint, but I had no API access for this sample.
 - Sample size. Runs fit in Cloudflare's free Workers AI allowance on two days, so most cells have one run per model and design. The overall difference between designs is significant (34 matched pairs, McNemar p < 0.001); single rows are not.
-- The tool-description effect (third design) was tested on three models with 28 matched runs: 0 made-up previews against 3. A small count, so it needs repeating on the assistants clients use.
+- The tool-description effect (third design) was tested on three models with 28 matched runs: clean in 22 against 23 with the second design, 0 made-up previews against 3, orders placed after the yes 16 of 16 against 14 of 16. All made-up previews came from one model, so it needs repeating on the assistants clients use.
+- The second design broke the completion guardrail (orders placed after the yes 18 to 16 of 19). The third design did not.
 - Whether the display block changes how clients read the preview. It was tested on models, not on people.
 
 ## Plan to check it with real users

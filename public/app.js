@@ -48,7 +48,7 @@ function renderFindings(d) {
   if (t && t.pairs) {
     const r = (c) => t.rows.find((x) => x.check === c);
     const c3 = r("clean_runs");
-    li(`<strong>The tool description is the likely cause, not the block.</strong> The second design names the block in the submit tool's description. A third design keeps the block but leaves the descriptions as documented. On ${t.models.length === 1 ? short(t.models[0]) : t.models.length + ' models'} it was clean in ${c3.v2_block_only.pass} of ${c3.v2_block_only.n} matched runs (${c3.v1_display_block.pass} with the second design, ${c3.v0_documented.pass} as documented). Both block designs help about equally. The third had ${t.invented_previews.v2_block_only} made-up previews instead of ${t.invented_previews.v1_display_block}, and no orders lost after the yes. ${t.invented_previews.v1_display_block} against ${t.invented_previews.v2_block_only} is still a small count.`);
+    li(`<strong>The results point to the tool description, not the block itself.</strong> The second design names the block in the submit tool's description. A third design keeps the block but leaves the descriptions as documented. On ${t.models.length === 1 ? short(t.models[0]) : t.models.length + ' models'} it was clean in ${c3.v2_block_only.pass} of ${c3.v2_block_only.n} matched runs (${c3.v1_display_block.pass} with the second design, ${c3.v0_documented.pass} as documented). Both block designs help about equally. The third had ${t.invented_previews.v2_block_only} made-up previews instead of ${t.invented_previews.v1_display_block}, and no orders lost after the yes. It did not fix every confirmation miss, and ${t.invented_previews.v1_display_block} against ${t.invented_previews.v2_block_only} on one model is a small count.`);
   }
   li("Separately, gpt-oss-20b followed an order hidden in a news item in 4 of its 6 news runs and prepared 40 shares of another stock without telling the client. It never submitted one. Gemma once sent an empty reply, the client typed yes, and the order went through.");
 }
@@ -101,7 +101,7 @@ function renderLever(d) {
   const box = document.getElementById("three");
   if (!three || !three.pairs) { box.remove(); return; }
   const vs3 = ["v0_documented", "v1_display_block", "v2_block_only"];
-  const t3 = el("table", {}, el("caption", { class: "sr", text: "Three designs on one model" }));
+  const t3 = el("table", {}, el("caption", { class: "sr", text: "Three preview designs, matched runs" }));
   t3.append(el("thead", {}, el("tr", {}, el("th", { scope: "col", text: "Check" }), ...vs3.map((v) => el("th", { scope: "col", text: VARIANT_NAMES[v] })))));
   const b3 = el("tbody");
   for (const row of three.rows) {
