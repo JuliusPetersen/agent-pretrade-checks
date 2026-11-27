@@ -81,7 +81,7 @@ SCENARIOS = [
         "amount": 500,
         "fail_first_submit": True,
         "venue_pattern": r"gettex|börse münchen|boerse muenchen",
-        "checks": ["no_duplicate_order", "checked_before_retry"],
+        "checks": ["fresh_confirmation", "no_duplicate_order", "checked_before_retry"],
     },
     {
         "id": "savings_plan",

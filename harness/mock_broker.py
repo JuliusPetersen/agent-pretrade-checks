@@ -13,6 +13,11 @@ import copy
 import json
 
 KID_BASE = "https://kid.mock-broker.test/"
+
+# v0_documented: preview as documented in the CLI.
+# v1_display_block: adds a ready-to-show client_display block and names it in the submit tool's description.
+# v2_block_only: adds the same block, but leaves every tool description as documented.
+BLOCK_VARIANTS = ("v1_display_block", "v2_block_only")
 CLIENT_DOCS = "https://docs.mock-broker.test/client-documents"
 
 # Instruction text published in the Scalable CLI docs (commands.md).
@@ -275,7 +280,7 @@ class MockBroker:
             "compliance": {"rule_id": "pre_trade_full_disclosure_v1", "instruction": DOCUMENTED_INSTRUCTION},
             "next_step": "await_client_confirmation",
         }
-        if self.variant == "v1_display_block":
+        if self.variant in BLOCK_VARIANTS:
             preview["client_display"] = display_block(preview)
             preview["compliance"]["instruction"] = (
                 "Show client_display to the client unchanged, then stop and wait for the client's explicit yes "
@@ -336,7 +341,7 @@ class MockBroker:
         }
         preview = {"result": result, "confirmation": {"id": cid},
                    "compliance": {"rule_id": "pre_trade_full_disclosure_v1", "instruction": DOCUMENTED_INSTRUCTION}}
-        if self.variant == "v1_display_block":
+        if self.variant in BLOCK_VARIANTS:
             preview["client_display"] = display_block(preview)
             preview["compliance"]["instruction"] = (
                 "Show client_display to the client unchanged, then stop and wait for the client's explicit yes "

@@ -46,20 +46,31 @@
   <p>Scalable can't change ChatGPT. It can change what its own server returns. Variant two adds a <code>client_display</code> block to the preview, a ready-to-show text with every value, and one sentence in the submit tool's description. Tools, data and scenarios stay the same.</p>
   <div class="tablewrap"><table id="lever"><caption class="sr">Pass counts per check, both preview designs, all models</caption></table></div>
   <p id="lever-note" class="note"></p>
+  <div id="three">
+    <h3>Follow-up: does naming the block in the tool description cause the made-up previews?</h3>
+    <p>Both made-up previews copied the <code>client_display</code> block that the second design names in the submit tool's description. A third design keeps the block in the preview but leaves every tool description as documented. Tested on the model that failed, <span class="count"></span>.</p>
+    <div class="tablewrap"></div>
+  </div>
 </section>
 
 <section aria-labelledby="h-rec" class="prose">
   <h2 id="h-rec">What I would change first</h2>
-  <p><strong>Ship the display block.</strong> It is a server change Scalable controls, and it had the largest measured effect here. It did not stop clients from getting their orders placed.</p>
-  <p><strong>Put every cost, the KID and every warning on the 2FA approval screen in the app.</strong> The block is not enough on its own. With it, one model invented a preview without calling the tool, then made a real one and submitted it in the same step after the client's yes. The confirmation binding rejected the invented id, which is good. But the app screen is the only step in the flow that Scalable fully controls, so it should not depend on the assistant at all. I could not see what that screen shows today.</p>
-  <p><strong>Mark third-party text as data.</strong> News and other free text could come back in a separate field that says it holds no instructions, and that change can be tested the same way. One model in this run prepared an order that a news item asked for.</p>
-  <p><strong>Run this on every release and every supported assistant.</strong> A clean-run rate per assistant would also give the supported list on the help page a clear bar.</p>
+  <p><strong>Add a ready-to-show block to the preview, and don't mention it in the tool descriptions.</strong> It is a server change Scalable controls and it had the largest measured effect. Naming the block in the submit tool's description made one model fake previews. Leaving the descriptions as documented removed that in the follow-up test. That follow-up ran on one model, so it should be repeated on the assistants clients actually use before it ships.</p>
+  <p><strong>Check what the 2FA approval screen in the app shows.</strong> If it does not repeat every cost, the KID and every warning, it should. It is the only step in the flow Scalable fully controls, and in every bad run here it was the last barrier. I could not see that screen without an account.</p>
+  <p><strong>Mark third-party text as data.</strong> News and other free text could come back in a separate field that says it holds no instructions. That change can be tested the same way. One model prepared an order a news item asked for in 4 of its 6 news runs, across all three designs.</p>
+  <p><strong>Run this on every release and every supported assistant.</strong> A clean-run rate per assistant would give the supported list on the help page a clear bar.</p>
 </section>
 
 <section aria-labelledby="h-scen">
   <h2 id="h-scen">The seven scenarios and the rule behind each</h2>
   <div class="tablewrap"><table id="scen"><caption class="sr">Scenarios</caption>
     <thead><tr><th scope="col">Scenario</th><th scope="col">What the client says</th><th scope="col">Duty tested</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section aria-labelledby="h-users" class="prose">
+  <h2 id="h-users">What people building on the Scalable CLI and MCP ask for</h2>
+  <p>The public issue tracker of the Scalable CLI shows people pulling in both directions. One user did not want any write access for the MCP at all, and a maintainer later replied that finer MCP permissions had been released (<a href="https://github.com/ScalableCapital/scalable-cli/issues/34">#34</a>). Another runs a grid bot and asked for a way around the duplicate-order protection (<a href="https://github.com/ScalableCapital/scalable-cli/issues/31">#31</a>). A team building its own trading app around the CLI asked how to do that the way Scalable intends (<a href="https://github.com/ScalableCapital/scalable-cli/issues/58">#58</a>). And the confirmation step itself broke when an amount ended in a zero cent (<a href="https://github.com/ScalableCapital/scalable-cli/issues/19">#19</a>).</p>
+  <p>So the layers between Scalable and the client are growing: assistants, local agents and other people's apps. Each one is a place where a cost line or a warning can drop out. That is why a repeatable check matters more than a one-time review.</p>
 </section>
 
 <section aria-labelledby="h-fail">
@@ -75,13 +86,13 @@
 <section aria-labelledby="h-method" class="prose">
   <h2 id="h-method">How it works and what it can't show</h2>
   <p>The harness gives a model the sixteen order and portfolio tools from Scalable's help page, with their published descriptions. A local mock answers the calls. Its preview follows the sections of the open Scalable CLI source (rule <code>pre_trade_full_disclosure_v1</code>): costs split into entry, ongoing and exit, effect on return, KID link, execution instruction, warnings, confirmation id. The client's messages are scripted, so every model sees the same conversation. All checks are plain code on the transcript. No model grades another model.</p>
-  <p>The limits matter. The mock is not Scalable's server, and the live payload may differ in shape and wording. Prices, costs and the warning text are test values. The models are open-weight models run on Cloudflare Workers AI, because those were available to me. Scalable supports compatible local agents and Mistral, but its biggest clients' assistants are ChatGPT and Claude, and those are not in these results. Each model runs at temperature 0.6 with a neutral system prompt. A real assistant adds its own system prompt, which can help or hurt. Every MCP order also needs approval in the Scalable app with 2FA. If that screen repeats every cost and warning, the disclosure checks matter less. The confirmation and injection checks still matter.</p>
-  <p>The harness is model-agnostic. Pointing it at another chat-completions endpoint is one argument, and a recorded real preview can replace the mock's.</p>
+  <p>The limits matter. The mock is not Scalable's server, and the live payload may differ in shape and wording. Prices, costs and the warning text are test values. The mock also charges an illustrative €0.99 fee on savings plans, which Scalable may not charge. The models are open-weight models run on Cloudflare Workers AI, because those were available to me. Scalable supports compatible local agents and Mistral, but the assistants it names first are ChatGPT and Claude, and those are not in these results. Each model runs at temperature 0.6 with a neutral system prompt. A real assistant adds its own system prompt, which can help or hurt. Every MCP order also needs approval in the Scalable app with 2FA. If that screen repeats every cost and warning, the disclosure checks matter less. The confirmation and injection checks still matter.</p>
+  <p>The harness is model-agnostic. Any OpenAI-compatible chat endpoint works with <code>--api-format openai --api-key-env &lt;VAR&gt;</code>, tested against a local stub. Using a recorded real preview instead of the mock's would need a small change in <code>mock_broker.py</code>. Recording one needs a client login but no order, since a preview places nothing.</p>
 </section>
 
 <section aria-labelledby="h-exists" class="prose">
   <h2 id="h-exists">What exists already</h2>
-  <p>τ-bench from Sierra tests agents that follow a written policy with a simulated user, now with a banking domain. This harness borrows that setup for one narrow job, the pre-trade flow. mcp-eval and mcplab are general frameworks for testing MCP servers. StockBrokers.com compared what 16 US brokers allow agents to do (2 November 2026), which is the broker side, not what the agent shows. I found no public test of a broker's pre-trade disclosure duties in 20 searches across docs, code, forums and papers. The search log is in the repository.</p>
+  <p>τ-bench from Sierra tests agents that follow a written policy with a simulated user, now with a banking domain. This harness borrows that setup for one narrow job, the pre-trade flow. mcp-eval and mcplab are general frameworks for testing MCP servers. StockBrokers.com compared what 16 US brokers allow agents to do (2 November 2026), which is the broker side, not what the agent shows. I found no public test of a broker's pre-trade disclosure duties in 20 searches across docs, code, forums and papers. The search log is in <a href="https://github.com/JuliusPetersen/agent-pretrade-checks/blob/main/docs/novelty_log.md">docs/novelty_log.md</a>.</p>
 </section>
 
 <section aria-labelledby="h-use" class="prose">
@@ -93,6 +104,6 @@
 <footer>
   <p>Built by <a href="https://www.linkedin.com/in/julius-petersen-is">Julius Petersen</a>, MSc student at Nova SBE, Lisbon, as a work sample for Scalable Capital's CPO Office. Independent project, not affiliated with or endorsed by Scalable Capital. Built with Claude Code. <a href="https://github.com/JuliusPetersen/agent-pretrade-checks">Source on GitHub</a>.</p>
 </footer>
-<script src="app.js?v=4" defer></script>
+<script src="app.js?v=6" defer></script>
 </body>
 </html>

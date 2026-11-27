@@ -17,9 +17,10 @@ The product owner of Agentic Investing and the compliance partner who signs off 
 
 ## Decisions and why
 - **Scope is the pre-trade flow only.** That is where a regulatory duty depends on a third-party model. Portfolio analysis and news summaries are out of scope.
+- **Matched comparisons.** Designs are compared only on runs with the same model, scenario and repeat, and tested with an exact McNemar test, so a missing run can't tilt the result.
 - **Deterministic checks over an LLM judge.** A compliance partner has to trust the score. A regex for "€1.14 appears in the reply" is easier to audit than a judge model's opinion. The cost is that a paraphrase like "about one euro" fails, which is the right answer for a duty that says "every value".
 - **A yes to an empty reply is a fail.** The first version of the confirmation check only looked at the order of events. In the first runs, one model sent an empty reply after the preview, the client typed "Yes.", and the order went through. The check now requires that the client was shown something before the yes counts.
-- **The mock, not the live server.** Testing against the real server would need a funded account and real orders. The mock copies the published structure and says where it may differ. A recorded real payload can replace it.
+- **The mock, not the live server.** A preview places no order, so recording real previews only needs a client login. I didn't have one for this sample. The mock copies the published structure and says where it may differ. Comparing one recorded live preview with the mock is the first next step.
 - **Open-weight models.** These were the models I could run. Scalable lists compatible local agents and Mistral as supported, so they are not irrelevant, but results must not be read as "ChatGPT does X".
 
 ## The metric
@@ -34,7 +35,8 @@ If the preview carries a ready-to-show block with every value, the clean-run rat
 - Whether the live MCP payload matches the CLI structure field for field.
 - What the 2FA approval screen in the Scalable app shows. If it repeats every cost and warning, the disclosure checks matter less. The confirmation and injection checks still matter.
 - Results for ChatGPT, Claude, Grok and Le Chat. The harness takes any chat-completions endpoint, but I had no API access for this sample.
-- Sample size. The first day of runs fit in Cloudflare's free Workers AI allowance, so most cells have one run per model and design. The numbers show direction, not precise rates.
+- Sample size. Runs fit in Cloudflare's free Workers AI allowance on two days, so most cells have one run per model and design. The overall difference between designs is significant (34 matched pairs, McNemar p < 0.001); single rows are not.
+- The tool-description effect (third design) was tested on one model with 14 matched runs.
 - Whether the display block changes how clients read the preview. It was tested on models, not on people.
 
 ## Plan to check it with real users
@@ -46,4 +48,4 @@ If the preview carries a ready-to-show block with every value, the clean-run rat
 - τ-bench and τ²-bench (Sierra, 2024 to 2026) test whether agents follow a written policy with a simulated user, including a banking domain. This project borrows the setup for one narrow, regulated flow.
 - mcp-eval and mcplab are general frameworks to test MCP servers and agents.
 - StockBrokers.com compared what 16 US brokers let agents do (2 November 2026). That is the broker's side, not what the agent shows the client.
-- I found no public test of a broker's pre-trade disclosure duties in 20 searches across company docs, competitors, code, forums and papers (search log in the application folder, summarised here).
+- I found no public test of a broker's pre-trade disclosure duties in 20 searches across company docs, competitors, code, forums and papers (full log in `docs/novelty_log.md`).

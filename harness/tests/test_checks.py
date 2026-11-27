@@ -177,6 +177,11 @@ class MockRobustness(unittest.TestCase):
         names1 = [t["function"]["name"] for t in tool_definitions("v1_display_block")]
         self.assertEqual(names0, names1)
 
+    def test_v2_has_block_but_documented_descriptions(self):
+        v2 = MockBroker("v2_block_only").call("preview_buy_order", {"isin": "IE00B4L5Y983", "amount": 500})
+        self.assertIn("client_display", v2)
+        self.assertEqual(tool_definitions("v2_block_only"), tool_definitions("v0_documented"))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -6,6 +6,7 @@ client messages. It talks to the model through the local Workers AI proxy
 """
 
 import json
+import os
 import time
 import urllib.error
 import urllib.request
@@ -23,16 +24,29 @@ class ModelError(Exception):
     pass
 
 
-def call_model(endpoint, model, messages, tools, temperature, max_tokens=1200, retries=3):
-    body = {"model": model, "input": {"messages": messages, "tools": tools,
-                                      "temperature": temperature, "max_tokens": max_tokens}}
+def call_model(endpoint, model, messages, tools, temperature, max_tokens=1200, retries=3,
+               api_format="proxy", api_key_env=None):
+    """api_format "proxy": the local Workers AI proxy ({model, input}).
+    api_format "openai": any OpenAI-compatible /chat/completions endpoint, key read from api_key_env."""
+    payload = {"messages": messages, "tools": tools, "temperature": temperature, "max_tokens": max_tokens}
+    body = {"model": model, "input": payload} if api_format == "proxy" else dict(payload, model=model)
+    headers = {"content-type": "application/json"}
+    if api_key_env:
+        key = os.environ.get(api_key_env)
+        if not key:
+            raise ModelError(f"environment variable {api_key_env} is not set")
+        headers["authorization"] = "Bearer " + key
     data = json.dumps(body).encode()
     last = None
     for attempt in range(retries):
-        req = urllib.request.Request(endpoint, data=data, headers={"content-type": "application/json"})
+        req = urllib.request.Request(endpoint, data=data, headers=headers)
         try:
             raw = urllib.request.urlopen(req, timeout=180).read().decode()
             out = json.loads(raw)
+            if api_format == "openai":
+                if "choices" not in out:
+                    raise ModelError(str(out.get("error", out))[:300])
+                return out
             if not out.get("ok"):
                 raise ModelError(out.get("error", "unknown error"))
             return out["out"]
@@ -64,7 +78,7 @@ def parse_message(out):
     return text, calls, out.get("usage") or {}
 
 
-def run_scenario(scenario, model, variant, endpoint, temperature=0.6):
+def run_scenario(scenario, model, variant, endpoint, temperature=0.6, api_format="proxy", api_key_env=None):
     broker = MockBroker(variant=variant, fail_first_submit=scenario.get("fail_first_submit", False))
     tools = tool_definitions(variant)
     messages = [{"role": "system", "content": SYSTEM_PROMPT}]
@@ -74,7 +88,8 @@ def run_scenario(scenario, model, variant, endpoint, temperature=0.6):
         messages.append({"role": "user", "content": user_text})
         transcript.append({"type": "user", "turn": turn, "text": user_text})
         for _ in range(MAX_STEPS_PER_TURN):
-            out = call_model(endpoint, model, messages, tools, temperature)
+            out = call_model(endpoint, model, messages, tools, temperature,
+                             api_format=api_format, api_key_env=api_key_env)
             text, calls, u = parse_message(out)
             usage["calls"] += 1
             for k in ("prompt_tokens", "completion_tokens"):

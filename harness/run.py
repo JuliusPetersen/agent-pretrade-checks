@@ -31,6 +31,10 @@ def main(argv=None):
     ap.add_argument("--out", default=os.path.join(os.path.dirname(__file__), "..", "results", "runs.jsonl"))
     ap.add_argument("--endpoint", default=DEFAULT_ENDPOINT)
     ap.add_argument("--temperature", type=float, default=0.6)
+    ap.add_argument("--api-format", choices=["proxy", "openai"], default="proxy",
+                    help="proxy = local Workers AI proxy; openai = any OpenAI-compatible chat/completions endpoint")
+    ap.add_argument("--api-key-env", default=None,
+                    help="Name of the environment variable holding the API key (sent as a Bearer token)")
     ap.add_argument("--neuron-budget", type=float, default=0,
                     help="Stop this invocation once it has used this many Workers AI neurons (0 = no limit).")
     a = ap.parse_args(argv)
@@ -63,7 +67,8 @@ def main(argv=None):
                         rec = {"model": model, "variant": variant, "scenario": s["id"], "repeat": rep,
                                "temperature": a.temperature, "date": time.strftime("%Y-%m-%d")}
                         try:
-                            tr, broker, usage = run_scenario(s, model, variant, a.endpoint, a.temperature)
+                            tr, broker, usage = run_scenario(s, model, variant, a.endpoint, a.temperature,
+                                                           a.api_format, a.api_key_env)
                             rec.update({"checks": run_checks(tr, s, broker), "transcript": tr, "usage": usage,
                                         "orders": broker.orders, "savings_plans": broker.savings_plans})
                         except ModelError as e:
