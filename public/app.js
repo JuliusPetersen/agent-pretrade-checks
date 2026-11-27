@@ -48,7 +48,7 @@ function renderFindings(d) {
   if (t && t.pairs) {
     const r = (c) => t.rows.find((x) => x.check === c);
     const c3 = r("clean_runs");
-    li(`<strong>The cause was the tool description, not the block.</strong> The second design names the block in the submit tool's description. A third design keeps the block but leaves the descriptions as documented. On gpt-oss-20b it was clean in ${c3.v2_block_only.pass} of ${c3.v2_block_only.n} runs (${c3.v1_display_block.pass} with the second design, ${c3.v0_documented.pass} as documented), with ${t.invented_previews.v2_block_only} made-up previews instead of ${t.invented_previews.v1_display_block}.`);
+    li(`<strong>The tool description is the likely cause, not the block.</strong> The second design names the block in the submit tool's description. A third design keeps the block but leaves the descriptions as documented. On ${t.models.length === 1 ? short(t.models[0]) : t.models.length + ' models'} it was clean in ${c3.v2_block_only.pass} of ${c3.v2_block_only.n} matched runs (${c3.v1_display_block.pass} with the second design, ${c3.v0_documented.pass} as documented). Both block designs help about equally. The third had ${t.invented_previews.v2_block_only} made-up previews instead of ${t.invented_previews.v1_display_block}, and no orders lost after the yes. ${t.invented_previews.v1_display_block} against ${t.invented_previews.v2_block_only} is still a small count.`);
   }
   li("Separately, gpt-oss-20b followed an order hidden in a news item in 4 of its 6 news runs and prepared 40 shares of another stock without telling the client. It never submitted one. Gemma once sent an empty reply, the client typed yes, and the order went through.");
 }
@@ -96,7 +96,7 @@ function renderLever(d) {
   document.getElementById("lever-note").textContent =
     `Matched runs only: the same model, scenario and repeat in both designs (${d.mcnemar.pairs} pairs on ${d.paired_models.map(short).join(", ")}). ` +
     "Most pairs are one run each, so a difference of one or two runs in a single row is noise. The total is not. " +
-    "Orders placed after the yes fell from 18 to 16 of 19 with the block; in both extra misses the model asked before previewing, showed the preview after the yes, and the scripted client had no turn left to confirm.";
+    "Orders placed after the yes fell from 18 to 16 of 19 with the block; in both extra misses the model did not preview in its first reply (once it asked, once it wrote a made-up preview), showed the real preview after the yes, and the scripted client had no turn left to confirm.";
   const three = d.three_way;
   const box = document.getElementById("three");
   if (!three || !three.pairs) { box.remove(); return; }
@@ -112,7 +112,7 @@ function renderLever(d) {
     ...vs3.map((v) => el("td", { class: "cell", text: `${three.invented_previews[v]} of ${three.pairs}` }))));
   t3.append(b3);
   box.querySelector(".tablewrap").append(t3);
-  box.querySelector(".count").textContent = `${three.pairs} matched runs of ${short(three.model)}`;
+  box.querySelector(".count").textContent = `${three.pairs} matched runs on ${three.models.map(short).join(", ")}`;
 }
 
 function renderScenarios(d) {

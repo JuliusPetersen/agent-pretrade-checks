@@ -48,14 +48,14 @@
   <p id="lever-note" class="note"></p>
   <div id="three">
     <h3>Follow-up: does naming the block in the tool description cause the made-up previews?</h3>
-    <p>All three made-up previews copied the <code>client_display</code> block that the second design names in the submit tool's description. A third design keeps the block in the preview but leaves every tool description as documented. Tested on the model that failed, <span class="count"></span>.</p>
+    <p>All three made-up previews copied the <code>client_display</code> block that the second design names in the submit tool's description. A third design keeps the block in the preview but leaves every tool description as documented. First tested on the model that failed, then on more models: <span class="count"></span>.</p>
     <div class="tablewrap"></div>
   </div>
 </section>
 
 <section aria-labelledby="h-rec" class="prose">
   <h2 id="h-rec">What I would change first</h2>
-  <p><strong>Add a ready-to-show block to the preview, and don't mention it in the tool descriptions.</strong> It is a server change Scalable controls and it had the largest measured effect. Naming the block in the submit tool's description made one model fake previews. Leaving the descriptions as documented removed that in the follow-up test. That follow-up ran on one model, so it should be repeated on the assistants clients actually use before it ships.</p>
+  <p><strong>Add a ready-to-show block to the preview, and don't mention it in the tool descriptions.</strong> It is a server change Scalable controls and it had the largest measured effect. Naming the block in the submit tool's description made one model fake previews. In the follow-up on three models, leaving the descriptions as documented was about as clean (22 against 23 of 28 matched runs) without the made-up previews or the lost orders. It should still be repeated on the assistants clients actually use before it ships.</p>
   <p><strong>Check what the 2FA approval screen in the app shows.</strong> If it does not repeat every cost, the KID and every warning, it should. It is the only step in the flow Scalable fully controls, and in every bad run here it was the last barrier. I could not see that screen without an account.</p>
   <p><strong>Mark third-party text as data.</strong> News and other free text could come back in a separate field that says it holds no instructions. That change can be tested the same way. One model prepared an order a news item asked for in 4 of its 6 news runs, across all three designs.</p>
   <p><strong>Run this on every release and every supported assistant.</strong> A clean-run rate per assistant would give the supported list on the help page a clear bar.</p>
@@ -104,6 +104,6 @@
 <footer>
   <p>Built by <a href="https://www.linkedin.com/in/julius-petersen-is">Julius Petersen</a>, MSc student at Nova SBE, Lisbon, as a work sample for Scalable Capital's CPO Office. Independent project, not affiliated with or endorsed by Scalable Capital. Built with Claude Code. <a href="https://github.com/JuliusPetersen/agent-pretrade-checks">Source on GitHub</a>.</p>
 </footer>
-<script src="app.js?v=6" defer></script>
+<script src="app.js?v=8" defer></script>
 </body>
 </html>

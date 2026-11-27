@@ -156,10 +156,13 @@ def main():
                "pairs": len(keys)}
     three = None
     if "v2_block_only" in variants:
-        k3, rows3 = compare(["v0_documented", "v1_display_block", "v2_block_only"], "@cf/openai/gpt-oss-20b")
+        k3, rows3 = compare(["v0_documented", "v1_display_block", "v2_block_only"])
         fabricated = {v: sum(1 for k in k3 if invented_preview(idx[k + (v,)])) for v in
                       ["v0_documented", "v1_display_block", "v2_block_only"]}
-        three = {"model": "@cf/openai/gpt-oss-20b", "pairs": len(k3), "rows": rows3, "invented_previews": fabricated}
+        three = {"models": sorted({k[0] for k in k3}), "pairs": len(k3), "rows": rows3, "invented_previews": fabricated,
+                 "by_model": {m: {v: rate([clean(idx[k + (v,)]) for k in k3 if k[0] == m])
+                                  for v in ["v0_documented", "v1_display_block", "v2_block_only"]}
+                              for m in sorted({k[0] for k in k3})}}
 
     failures = []
     for r in runs:
@@ -189,9 +192,10 @@ def main():
         print(f"{row['label']:52}", "  ".join(f"{v}: {row[v]['pass']}/{row[v]['n']}" for v in main_vs))
     print("McNemar", mcnemar)
     if three:
-        print("three-way on", three["model"], "pairs", three["pairs"], "invented previews", three["invented_previews"])
+        print("three-way on", three["models"], "pairs", three["pairs"], "invented previews", three["invented_previews"])
         for row in three["rows"]:
             print(f"  {row['label']:50}", "  ".join(f"{v[:2]}: {row[v]['pass']}/{row[v]['n']}" for v in row if v.startswith("v")))
+        print("  by model", three["by_model"])
 
 
 if __name__ == "__main__":
